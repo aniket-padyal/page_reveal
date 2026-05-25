@@ -1,12 +1,16 @@
 gsap.registerPlugin(CustomEase);
 
+gsap.config({
+  force3D: true,
+});
+
 CustomEase.create("hop", "0.9, 0, 0.1, 1");
 CustomEase.create("glide", "0.65, 0, 0.35, 1");
 
-document.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("load", () => {
   const vw = window.innerWidth;
 
-  const introImages = document.querySelectorAll(".intro-img");
+  const introImages = gsap.utils.toArray(".intro-img");
   const introImgScale = 0.2;
   const introImgGap = 40;
   const introImgRotations = [-15, 5, -7.5, 10, -2.5];
@@ -16,21 +20,17 @@ document.addEventListener("DOMContentLoaded", () => {
   const introImgCenteredX = (vw - introImgRowWidth) / 2;
   const introImgOffScreenX = introImgCenteredX - vw * 1.3;
 
+  const totalOffset = introImgScaleWidth + introImgGap;
+
   const leftImgs = [introImages[0], introImages[1]];
   const rightImgs = [introImages[3], introImages[4]];
 
   introImages.forEach((img, i) => {
     const centeredX =
-      introImgCenteredX +
-      i * (introImgScaleWidth + introImgGap) +
-      introImgScaleWidth / 2 -
-      vw / 2;
+      introImgCenteredX + i * totalOffset + introImgScaleWidth / 2 - vw / 2;
 
     const offscreenX =
-      introImgOffScreenX +
-      i * (introImgScaleWidth + introImgGap) +
-      introImgScaleWidth / 2 -
-      vw / 2;
+      introImgOffScreenX + i * totalOffset + introImgScaleWidth / 2 - vw / 2;
 
     gsap.set(img, {
       scale: introImgScale,
@@ -71,9 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
   tl.to(
     ".preloader-overlay",
     {
-      clipPath: "polygon(0 0, 100% 0, 100% 0, 0 0)",
-      y: "-100%",
-      opacity: 0.95,
+      yPercent: -100,
       duration: 1.25,
       ease: "hop",
     },
@@ -85,7 +83,6 @@ document.addEventListener("DOMContentLoaded", () => {
       img,
       {
         x: parseFloat(img.dataset.centeredX),
-        z: -200,
         duration: 1.5,
         ease: "glide",
       },
@@ -140,4 +137,10 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     "<0.25",
   );
+});
+
+tl.eventCallback("onComplete", () => {
+  gsap.set(".intro-img", {
+    clearProps: "willChange",
+  });
 });
